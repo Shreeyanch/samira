@@ -79,6 +79,23 @@ main{position:relative;z-index:1;visibility:hidden;opacity:0;transform:translate
 .over .paper{margin:clamp(1.5rem,7vh,5rem) auto}
 .over .paper .btn{display:block;margin-top:2rem;background:var(--red);color:#fff}
 
+/* phones: a small card that scrolls inside, with the field around it */
+.next{display:none}
+@media (max-width:600px),(max-height:500px){
+  main{display:flow-root}
+  .paper,.over .paper{--h:min(98vw,64vh);width:min(82vw,27rem);height:var(--h);margin:calc((100vh - var(--h))/2) auto;padding:0;overflow:hidden}
+  @supports (height:1svh){.paper,.over .paper{--h:min(98vw,64svh);margin:calc((100svh - var(--h))/2) auto}}
+  .words{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:1.6rem 1.35rem 2rem;font-size:1rem;line-height:1.55;-webkit-mask-image:linear-gradient(transparent,#000 1.3rem,#000 calc(100% - 2.4rem),transparent);mask-image:linear-gradient(transparent,#000 1.3rem,#000 calc(100% - 2.4rem),transparent)}
+  .paper h1{font-size:1.6rem;margin-bottom:.8rem}
+  .paper p{margin-bottom:.9rem}
+  .paper .sign{font-size:1.25rem;margin:1.3rem 0 .6rem}
+  .over .paper .btn{margin:1.2rem 0 .6rem;font-size:1rem}
+  .next{position:absolute;top:calc(100vh - 4.4rem);top:calc(100svh - 4.4rem);left:calc(50% - 24px);width:48px;height:48px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 3px 0 rgba(24,44,20,.35);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+  .next.on{opacity:1;visibility:visible;transition:opacity .4s;animation:dip 1.8s ease-in-out infinite}
+  .next svg{width:24px;height:24px;stroke:var(--red-dark);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+}
+@keyframes dip{50%{transform:translateY(6px)}}
+
 /* film */
 .film{position:fixed;inset:0;z-index:9;background:#233a86;display:grid;place-content:center;justify-items:center;gap:1rem;opacity:0;visibility:hidden;transition:opacity .7s .35s,visibility 0s 1.05s}
 .film.on{opacity:1;visibility:visible;transition:opacity .7s .35s}
@@ -106,7 +123,7 @@ main{position:relative;z-index:1;visibility:hidden;opacity:0;transform:translate
 </button>
 
 <main id="letter">
-  <article class="paper">
+  <article class="paper"><div class="words" id="words">
     <h1 tabindex="-1" id="hey">Hey, you.</h1>
     <p>Wow, so you actually took the red bag! I wanted to give you something a little more personal, something that would make you smile when you least expected it.</p>
     <p>I hope you know how lovely it is to have a conversation with you. I find myself appreciating the little moments we share more than I probably tell you.</p>
@@ -116,7 +133,8 @@ main{position:relative;z-index:1;visibility:hidden;opacity:0;transform:translate
     <p>Hopefully, this made you smile a little.</p>
     <p>That's all, really. :)</p>
     <p class="sign">— Shreeyanch</p>
-  </article>
+  </div></article>
+  <button class="next" id="next" aria-label="Go to the sunflowers"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>
 
   <section class="meadow" id="meadow" aria-label="Two sunflowers">
     <p class="hint" id="hint">Drag this sunflower to the other one</p>
@@ -137,7 +155,7 @@ main{position:relative;z-index:1;visibility:hidden;opacity:0;transform:translate
     <button class="btn" id="leaveNotes">Back</button>
   </div>
 </div>
-<div class="over deep" id="deep" role="dialog" aria-modal="true" aria-label="A hidden letter"><article class="paper" id="deepPaper"></article></div>
+<div class="over deep" id="deep" role="dialog" aria-modal="true" aria-label="A hidden letter"><article class="paper"><div class="words" id="deepPaper"></div></article></div>
 
 <div class="film" id="film" role="dialog" aria-modal="true" aria-label="A little film for you">
   <button class="x" id="close" aria-label="Close the video"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg></button>
@@ -164,6 +182,10 @@ function openLetter() {
   video.src = VIDEO; video.preload = 'auto'; video.load();
   setTimeout(() => { scrollTo(0, 0); body.classList.add('open'); body.classList.remove('shut'); $('hey').focus({preventScroll: true}); }, calm ? 0 : 1250);
 }
+
+const words1 = $('words');
+words1.addEventListener('scroll', () => { if (words1.scrollTop + words1.clientHeight > words1.scrollHeight - 30) $('next').classList.add('on'); }, {passive: true});
+$('next').addEventListener('click', () => $('meadow').scrollIntoView({behavior: calm ? 'auto' : 'smooth'}));
 
 const move = $('move'), still = $('still');
 let start = null, met = false, dx = 0, dy = 0;
@@ -269,7 +291,7 @@ function openDeep() {
   p.replaceChildren(); const h = add('h1', words[0]); h.tabIndex = -1;
   words.slice(1, -1).forEach(w => add('p', w)); add('p', words[words.length - 1], 'sign');
   add('button', 'Back to the field', 'btn').addEventListener('click', () => hide(deep));
-  deep.scrollTop = 0; show(deep, h);
+  deep.scrollTop = p.scrollTop = 0; show(deep, h);
 }
 $('leaveNotes').addEventListener('click', () => hide(notes));
 addEventListener('keydown', e => {
