@@ -139,7 +139,6 @@ main{position:relative;z-index:1;visibility:hidden;opacity:0;transform:translate
 </div>
 <div class="over deep" id="deep" role="dialog" aria-modal="true" aria-label="A hidden letter"><article class="paper" id="deepPaper"></article></div>
 
-<audio id="music" src="song.mp3" preload="auto"></audio>
 <div class="film" id="film" role="dialog" aria-modal="true" aria-label="A little film for you">
   <button class="x" id="close" aria-label="Close the video"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg></button>
   <video id="video" playsinline preload="none"></video>
@@ -157,7 +156,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 history.scrollRestoration = 'manual';
 
 $('cover').addEventListener('click', () => { if (body.classList.contains('opening')) return;
-  sound(); music.play().then(() => { if (!solved) music.pause(); }).catch(() => {}); music.pause();   // lets phones play the song later
+  sound();   // lets phones play the flower notes
   openNotes();
 });
 function openLetter() {
@@ -210,7 +209,7 @@ function petals() {
 // Hidden letter: tap either planted sunflower three times.
 const BOX = '6/sJXJ+FpeCxsScGjcwqfaraSAZDFsn/+lgp5POVEErffxogOol0c8Zw0pJx07cJ6TxXMdbMutecljWNuikGrI7dCKZmzZp66Mg3tqbMQiOo20szOy9g5hrfnGXqq+N/ZHozTbxqVhZ/BZ2X/I1T2GPMpzFjynqsWpr8Bv5kD43KgDRACEYluRViL5GZgMHK9XCSHXPJcoen9Hvk07BBvJzyXWbVb7weZjNH/TN5alGdGCl0MzKQHGN2/uaLHGTE81xK5FwL7LMANkr2AVS3vcdZh0ad9poQao5MnTbw1mjp8ddvyPucW65quiWi9oS+2uteXgoaGEuUJnZi6HR72k/ZMzmJhpGozQgKQqHjNzEq619kCTPxr0+hyNGiAZqswb+tjziyKz4z/z5RFpnRYlW0FSxMjh844VFDz1QCXhrpaltO9bf3jr1oKTNFqCu5JnrdXs5s6k4jrQ24EJe5pPSwpVRca7EcCWitfp62i03SGiNpSww8/FYkeupd2tkacEQl4sJK1+IIkRjaYnxRuEpCzPFp3p7QGLDXmYRGK5JDbpHMLdrQ0n83r6SU8aOYTwm2Lt6AQv7VUFBSrFEtBA11C09p9TNS5pbXJaXsJJXIVTYkqpH5qvipernPBE97wyAbIt5cCiSpoZYPug8t8X51/ONPXpE8cAd23uuiLVNkqyz+rbtWn1rKfcS4iq06/EX+r4eXKZYm54FyO5wr/dP8Xn5Ol3qAY1K55SZe1H5V80o3ukufFUAu+3Sj22dUlZpudFCjdAQPia8mbsAoLuWzcIaNbrBWTfZawsSpzvb7dJiTTVRo+1IlpXDCNVZGMfP9l6NfIDNU/B9pblUc95YV+tUNDcQG3T9uWb8k950P937Ek98uT1IujwXVubPZ4F6LP1/LnGck4T02WE3CjyTZzqKg19BgWy9ihoo73TqUx0prQ26V36+WmbZ6kil6XGbPDzJPKPy0PaTUQQ553gajtX4vpbz31XGyop/axPTuha61hR/TTWXq/mKv/Mlf8AgOTO+w5xj6YzHzUuBtDs/1EC2682eHDZiXv8OOrarViPKDkD6jpnKg2SegUE6dBByu6hFwAtpcvHsfQeFtbOt5D3nRYVAkym07ujbaf2/TQjmZEQGEtQFVlQJf4uwlWQpn4QCifYd1FDFLdxn4Rb4Za3E+hVawgP6Q6crfy8NDccwm9CoD01okHDVzVbb3dofJlK6hy0jcTBoFlRbzi6iUSf5AeJLkOM/HtYvIwlSupE7gSQNwxw==';
 const TONES = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5, 1174.66];   // C D E F G A B C D
-const notes = $('notes'), deep = $('deep'), music = $('music');
+const notes = $('notes'), deep = $('deep');
 let ctx, words = null, played = '', taps = [], solved = false;
 
 function sound() {
@@ -262,7 +261,6 @@ function tap(n) {
   words = played.length === 10 ? unseal(played) : null;
   if (!words) return;
   solved = true;
-  setTimeout(() => { music.currentTime = 0; music.play().catch(() => {}); }, 450);
   setTimeout(() => { hide(notes); openLetter(); }, calm ? 300 : 1300);
 }
 function openDeep() {
@@ -283,7 +281,7 @@ let waiting = 0, cue = 0, reveal = 0;
 const say = t => { $('say').textContent = t; $('say').hidden = !t; };
 function play(wait) {
   // Start inside her touch so phones allow sound, then wait on the first frame while the flowers meet.
-  music.pause(); $('acts').hidden = true; say(''); video.controls = false; $('letter').inert = true;
+  $('acts').hidden = true; say(''); video.controls = false; $('letter').inert = true;
   if (video.error) video.load();
   video.currentTime = 0;
   const go = video.play();
