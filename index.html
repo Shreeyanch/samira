@@ -73,9 +73,9 @@ main{position:relative;z-index:1;visibility:hidden;opacity:0;transform:translate
 .notes{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.8rem,3vh,2rem);padding:1rem;user-select:none;-webkit-user-select:none}
 .over:focus{outline:0}
 .keys{width:min(92vw,62vh,33rem);width:min(92vw,62svh,33rem);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);place-items:center}
-.key{position:relative;width:88%;aspect-ratio:1;border-radius:50%;touch-action:manipulation;transform:translate(var(--jx),var(--jy)) rotate(var(--jr))}
+.key{position:relative;width:88%;aspect-ratio:1;border-radius:50%;touch-action:manipulation;}
 .key img{width:100%;height:100%;display:block;pointer-events:none}
-.key b{position:absolute;inset:0;display:grid;place-items:center;padding-top:.12em;color:#fff6e2;font-size:clamp(1.3rem,6vmin,2.1rem);line-height:1;transform:rotate(calc(var(--jr)*-1))}
+.key b{position:absolute;inset:0;display:grid;place-items:center;padding-top:.12em;color:#fff6e2;font-size:clamp(1.3rem,6vmin,2.1rem);line-height:1}
 .over .paper{margin:clamp(1.5rem,7vh,5rem) auto}
 .over .paper .btn{display:block;margin-top:2rem;background:var(--red);color:#fff}
 
@@ -208,9 +208,10 @@ function petals() {
 // Tap the envelope, then the flowers in the right order, and the letter opens.
 // Hidden letter: tap either planted sunflower three times.
 const BOX = '6/sJXJ+FpeCxsScGjcwqfaraSAZDFsn/+lgp5POVEErffxogOol0c8Zw0pJx07cJ6TxXMdbMutecljWNuikGrI7dCKZmzZp66Mg3tqbMQiOo20szOy9g5hrfnGXqq+N/ZHozTbxqVhZ/BZ2X/I1T2GPMpzFjynqsWpr8Bv5kD43KgDRACEYluRViL5GZgMHK9XCSHXPJcoen9Hvk07BBvJzyXWbVb7weZjNH/TN5alGdGCl0MzKQHGN2/uaLHGTE81xK5FwL7LMANkr2AVS3vcdZh0ad9poQao5MnTbw1mjp8ddvyPucW65quiWi9oS+2uteXgoaGEuUJnZi6HR72k/ZMzmJhpGozQgKQqHjNzEq619kCTPxr0+hyNGiAZqswb+tjziyKz4z/z5RFpnRYlW0FSxMjh844VFDz1QCXhrpaltO9bf3jr1oKTNFqCu5JnrdXs5s6k4jrQ24EJe5pPSwpVRca7EcCWitfp62i03SGiNpSww8/FYkeupd2tkacEQl4sJK1+IIkRjaYnxRuEpCzPFp3p7QGLDXmYRGK5JDbpHMLdrQ0n83r6SU8aOYTwm2Lt6AQv7VUFBSrFEtBA11C09p9TNS5pbXJaXsJJXIVTYkqpH5qvipernPBE97wyAbIt5cCiSpoZYPug8t8X51/ONPXpE8cAd23uuiLVNkqyz+rbtWn1rKfcS4iq06/EX+r4eXKZYm54FyO5wr/dP8Xn5Ol3qAY1K55SZe1H5V80o3ukufFUAu+3Sj22dUlZpudFCjdAQPia8mbsAoLuWzcIaNbrBWTfZawsSpzvb7dJiTTVRo+1IlpXDCNVZGMfP9l6NfIDNU/B9pblUc95YV+tUNDcQG3T9uWb8k950P937Ek98uT1IujwXVubPZ4F6LP1/LnGck4T02WE3CjyTZzqKg19BgWy9ihoo73TqUx0prQ26V36+WmbZ6kil6XGbPDzJPKPy0PaTUQQ553gajtX4vpbz31XGyop/axPTuha61hR/TTWXq/mKv/Mlf8AgOTO+w5xj6YzHzUuBtDs/1EC2682eHDZiXv8OOrarViPKDkD6jpnKg2SegUE6dBByu6hFwAtpcvHsfQeFtbOt5D3nRYVAkym07ujbaf2/TQjmZEQGEtQFVlQJf4uwlWQpn4QCifYd1FDFLdxn4Rb4Za3E+hVawgP6Q6crfy8NDccwm9CoD01okHDVzVbb3dofJlK6hy0jcTBoFlRbzi6iUSf5AeJLkOM/HtYvIwlSupE7gSQNwxw==';
-const TONES = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5, 1174.66];   // C D E F G A B C D
+// Each tap plays the next note of the opening tune: C E G B, D F A C, E G+B.
+const TUNE = [[523.25], [659.25], [783.99], [987.77], [587.33], [698.46], [880], [1046.5], [659.25], [783.99, 987.77]];
 const notes = $('notes'), deep = $('deep');
-let ctx, words = null, played = '', taps = [], solved = false;
+let ctx, step = 0, last = 0, words = null, played = '', taps = [], solved = false;
 
 function sound() {
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
@@ -241,12 +242,10 @@ function unseal(code) {
 const show = (el, focus) => { el.classList.add('on'); body.classList.add('shut'); $('letter').inert = true; focus.focus({preventScroll: true}); };
 const hide = el => { el.classList.remove('on'); body.classList.toggle('shut', !body.classList.contains('open')); $('letter').inert = false; };
 function openNotes() {
-  played = ''; solved = false;
-  const order = [1, 2, 3, 4, 5, 6, 7, 8, 9], j = n => (Math.random() * 2 - 1) * n;
-  for (let i = 8; i > 0; i--) { const k = Math.random() * (i + 1) | 0; [order[i], order[k]] = [order[k], order[i]]; }
-  $('keys').replaceChildren(...order.map(n => {
+  played = ''; step = 0; solved = false;
+  $('keys').replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => {
     const k = document.createElement('button'); k.className = 'key'; k.dataset.n = n; k.setAttribute('aria-label', 'Note ' + n);
-    k.style.cssText = `--jx:${j(7)}%;--jy:${j(7)}%;--jr:${j(16)}deg`; k.innerHTML = '<img src="sunflower.png" alt="" draggable="false"><b>' + n + '</b>';
+    k.innerHTML = '<img src="sunflower.png" alt="" draggable="false"><b>' + n + '</b>';
     k.addEventListener('pointerdown', () => tap(n)); k.addEventListener('click', e => { if (e.detail === 0) tap(n); });
     return k;
   }));
@@ -254,7 +253,8 @@ function openNotes() {
 }
 function tap(n) {
   if (solved) return;
-  sound(); ring(TONES[n - 1]);
+  const now = performance.now(); if (now - last > 4000) step = 0;   // after a pause the tune starts over
+  last = now; sound(); TUNE[step].forEach(hz => ring(hz)); step = (step + 1) % TUNE.length;
   const k = $('keys').querySelector('[data-n="' + n + '"] img');
   k.animate([{transform: 'none'}, {transform: 'scale(1.18) rotate(14deg)', offset: .3}, {transform: 'none'}], {duration: 380, easing: 'ease-out'});
   played = (played + n).slice(-10);
